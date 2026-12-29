@@ -252,6 +252,7 @@ tr.past td{color:var(--mut)}
 .cv-grid{overflow:auto;max-height:calc(100vh - 230px)}
 .cv-t{border-collapse:collapse;width:100%;font-size:13.5px}
 .cv-t th{position:sticky;top:0;background:#fff;text-align:left;font-weight:600;padding:10px 10px;border-bottom:1px solid #e1dfdd;white-space:nowrap;cursor:pointer;z-index:1}
+.cv-t th[draggable]{cursor:grab}.cv-t th.co-drag{opacity:.45}.cv-t th.co-l{box-shadow:inset 3px 0 #0f6cbd}.cv-t th.co-r{box-shadow:inset -3px 0 #0f6cbd}.cv-cmd button:disabled{color:#a19f9d;cursor:default;background:none}.cv-cmd button.co-dirty{background:#0f6cbd;color:#fff}
 .cv-t th span{color:#8a8886;font-weight:400}.cv-t th:hover{background:#f5f5f5}
 .cv-t td{padding:9px 10px;border-bottom:1px solid #f0f0f0;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .cv-t tr:hover td{background:#f5f5f5}.cv-t .n{text-align:right}
@@ -1004,6 +1005,25 @@ const CVE={
   cols:[['Firma Adı',o=>o.n,o=>cvL('acc',o.n,o.id)],['İl',o=>o.il],['İlçe',o=>o.ilce],['Sektör',o=>o.sek],['Alt Sektör',o=>o.alt],['Ana Telefon',o=>o.tel],['Birincil İlgili Kişi',o=>o.pc],['İş E-Posta (Birincil İlgili Kişi)',o=>o.pe],['Durum Açıklaması',o=>o.du],['Sahip',o=>o.ow]]},
  con:{t:'İlgili Kişiler',views:['Etkin İlgili Kişiler'],sort:[0,1],load:cvCons,filter:()=>true,
   cols:[['Tam Ad',o=>o.n,o=>cvL('con',o.n||'(adsız)',o.id)],['Şirket Adı',o=>o.fn,o=>cvL('acc',o.fn,o.a)],['İş unvanı',o=>o.t],['İş E-Posta',o=>o.e],['Cep Telefonu',o=>o.m],['İş Telefonu',o=>o.p],['Değiştirilme',o=>o.u,o=>fd(o.u)]]}};
+/* Sütun düzeni: başlık sürüklenerek taşınır, kaydedince bu cihazda kullanıcıya özel saklanır (sütun adlarıyla) */
+const CO={};
+const coKey=k=>'cv_cols_'+((SEC.me||{}).id||'')+'_'+k;
+function coSaved(k,names){let v=null;try{v=JSON.parse(localStorage.getItem(coKey(k))||'null');}catch(e){}
+ const o=Array.isArray(v)?[...new Set(v)].map(n=>names.indexOf(n)).filter(i=>i>=0):[];names.forEach((n,i)=>{if(!o.includes(i))o.push(i);});return o;}
+function coOrd(k,names){return CO[k]||(CO[k]=coSaved(k,names));}
+const COBTN='<button id="coSave" title="Sütun başlıklarını sürükleyip sıraladıktan sonra kaydet">Sütun düzenini kaydet</button><button id="coReset">Varsayılan sütunlar</button>';
+function coBtns(k,names){const s=$('#coSave'),r=$('#coReset');if(!s||!r)return;const o=coOrd(k,names).join();s.disabled=o===coSaved(k,names).join();s.classList.toggle('co-dirty',!s.disabled);r.disabled=o===names.map((n,i)=>i).join()&&s.disabled;}
+function coBind(G,k,names,draw){let from=null;const th=e=>e.target.closest&&e.target.closest('th[data-co]');
+ const clr=()=>G.querySelectorAll('.co-l,.co-r,.co-drag').forEach(x=>x.classList.remove('co-l','co-r','co-drag'));
+ const right=(h,e)=>{const b=h.getBoundingClientRect();return e.clientX>b.left+b.width/2;};
+ G.addEventListener('dragstart',e=>{const h=th(e);if(!h)return;from=+h.dataset.co;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',names[from]);h.classList.add('co-drag');});
+ G.addEventListener('dragover',e=>{if(from==null)return;const g=G.getBoundingClientRect();if(e.clientX<g.left+50)G.scrollLeft-=25;else if(e.clientX>g.right-50)G.scrollLeft+=25;const h=th(e);if(!h)return;e.preventDefault();G.querySelectorAll('.co-l,.co-r').forEach(x=>x.classList.remove('co-l','co-r'));if(+h.dataset.co!==from)h.classList.add(right(h,e)?'co-r':'co-l');});
+ G.addEventListener('drop',e=>{const h=th(e);if(from==null||!h)return;e.preventDefault();const to=+h.dataset.co,f=from;from=null;clr();if(to===f)return;
+  const o=coOrd(k,names).filter(i=>i!==f);o.splice(o.indexOf(to)+(right(h,e)?1:0),0,f);CO[k]=o;draw();coBtns(k,names);});
+ G.addEventListener('dragend',()=>{from=null;clr();});
+ $('#coSave').onclick=()=>{try{localStorage.setItem(coKey(k),JSON.stringify(coOrd(k,names).map(i=>names[i])));}catch(e){alert('Sütun düzeni kaydedilemedi: '+e.message);return;}coBtns(k,names);const b=$('#coSave');b.textContent='Kaydedildi ✓';setTimeout(()=>{b.textContent='Sütun düzenini kaydet';},1800);};
+ $('#coReset').onclick=()=>{try{localStorage.removeItem(coKey(k));}catch(e){}CO[k]=names.map((n,i)=>i);draw();coBtns(k,names);};
+ coBtns(k,names);}
 function cvRoot(){let el=$('#crmv');if(el)return el;el=document.createElement('div');el.id='crmv';el.className='crmv';el.hidden=true;
  el.innerHTML=`<div class="cv-top"><b>Saha CRM</b><span class="cv-bar"></span><span class="cv-app">Satış Merkezi</span><span class="cv-sp"></span><button class="cv-x" id="cvX">Haritaya dön ✕</button></div>
  <div class="cv-body"><nav class="cv-nav"><div class="cv-h">Satış</div><button data-e="lead">Leadler</button><button data-e="opp">Fırsatlar</button><button data-e="acc">Firmalar</button><button data-e="con">İlgili Kişiler</button><div class="cv-h">Aksiyonlar</div><button data-e="act">Aksiyon listeleri</button></nav><section class="cv-main" id="cvM"></section></div>`;
@@ -1024,10 +1044,11 @@ function cvRoot(){let el=$('#crmv');if(el)return el;el=document.createElement('d
 function openCV(){const el=cvRoot();el.hidden=false;document.body.classList.add('cvon');if(CV.own==null){try{CV.own=localStorage.getItem('cv_own');}catch(e){}if(CV.own==null){const me=SEC.me;CV.own=me&&me.role==='admin'&&IDX.own.includes('Halil İbrahim Karabulut')?'Halil İbrahim Karabulut':'';}}if(!CV.stack.length)cvGrid();}
 async function cvGrid(){const E=CVE[CV.ent],M=$('#cvM');cvRoot().querySelectorAll('.cv-nav [data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e===CV.ent));
  const owners=[...new Set(IDX.own)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'tr'));
- M.innerHTML=`<div class="cv-cmd"><button id="cvXls">Excel'e Aktar</button></div><div class="cv-card"><div class="cv-gh"><select id="cvV" class="cv-view">${E.views.map((v,i)=>`<option value="${i}"${i===CV.view?' selected':''}>${esc(v)}</option>`).join('')}</select><span class="cv-sp"></span><label class="cv-own">Sahip <select id="cvO"><option value="">Tümü</option>${owners.map(o=>`<option${o===CV.own?' selected':''}>${esc(o)}</option>`).join('')}</select></label><input id="cvQ" class="cv-q" placeholder="Anahtar sözcüğe göre filtrele" value="${esc(CV.q)}"></div><div class="cv-grid" id="cvG"><p class="cv-empty">Yükleniyor…</p></div><div class="cv-foot" id="cvF"></div></div>`;
+ M.innerHTML=`<div class="cv-cmd"><button id="cvXls">Excel'e Aktar</button>${COBTN}</div><div class="cv-card"><div class="cv-gh"><select id="cvV" class="cv-view">${E.views.map((v,i)=>`<option value="${i}"${i===CV.view?' selected':''}>${esc(v)}</option>`).join('')}</select><span class="cv-sp"></span><label class="cv-own">Sahip <select id="cvO"><option value="">Tümü</option>${owners.map(o=>`<option${o===CV.own?' selected':''}>${esc(o)}</option>`).join('')}</select></label><input id="cvQ" class="cv-q" placeholder="Anahtar sözcüğe göre filtrele" value="${esc(CV.q)}"></div><div class="cv-grid" id="cvG"><p class="cv-empty">Yükleniyor…</p></div><div class="cv-foot" id="cvF"></div></div>`;
  M.querySelector('#cvV').onchange=e=>{CV.view=+e.target.value;CV.n=150;cvDraw();};
  M.querySelector('#cvO').onchange=e=>{CV.own=e.target.value;try{localStorage.setItem('cv_own',CV.own);}catch(er){}CV.n=150;cvDraw();};
  let tq;M.querySelector('#cvQ').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{CV.q=e.target.value;CV.n=150;cvDraw();},200);};
+ coBind($('#cvG'),CV.ent,E.cols.map(c=>c[0]),cvDraw);
  const rows=await E.load();if(!rows){$('#cvG').innerHTML='<p class="cv-empty">CRM görünümünün verisi henüz yok. Yönetim panelinden bir kez "CRM verisini güncelle" yapılması gerekiyor.</p>';return;}
  CV.rows=rows;cvDraw();}
 function cvMe(){const m=SEC.me||{};if(m.role==='admin'||!m.name)return ME;const n=cvN(m.name).trim();return (IDX.own||[]).find(o=>cvN(o).trim()===n)||(IDX.own||[]).find(o=>cvN(o).startsWith(n.split(' ')[0]+' '))||m.name;}
@@ -1036,12 +1057,12 @@ function cvFiltered(){const E=CVE[CV.ent],q=cvN(CV.q).trim(),own=CV.own;
  if(q)L=L.filter(o=>(o._s||(o._s=cvN(E.cols.map(c=>c[1](o)).join(' ')))).includes(q));
  const [c,dir]=CV.sort||E.sort,f=E.cols[c][1];
  return L.sort((a,b)=>{const x=f(a),y=f(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'tr'))*dir;});}
-function cvDraw(){const E=CVE[CV.ent],G=$('#cvG');if(!G)return;const L=cvFiltered(),[sc,sd]=CV.sort||E.sort;
- G.innerHTML=L.length?`<table class="cv-t"><thead><tr>${E.cols.map((c,i)=>`<th data-c="${i}"${c[3]?' class="n"':''}>${esc(c[0])}<span>${i===sc?(sd>0?' ↑':' ↓'):' ⌄'}</span></th>`).join('')}</tr></thead><tbody>${L.slice(0,CV.n).map(o=>`<tr>${E.cols.map(c=>`<td${c[3]?' class="n"':''}>${c[2]?c[2](o):esc(c[1](o)??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>${L.length>CV.n?`<button class="cv-more" id="cvMore">Daha fazla göster (${(L.length-CV.n).toLocaleString('tr-TR')})</button>`:''}`:'<p class="cv-empty">Burada gösterilecek bir şey bulamadık</p>';
+function cvDraw(){const E=CVE[CV.ent],G=$('#cvG');if(!G)return;const L=cvFiltered(),[sc,sd]=CV.sort||E.sort,O=coOrd(CV.ent,E.cols.map(c=>c[0]));
+ G.innerHTML=L.length?`<table class="cv-t"><thead><tr>${O.map(i=>[E.cols[i],i]).map(([c,i])=>`<th draggable="true" data-co="${i}" data-c="${i}"${c[3]?' class="n"':''}>${esc(c[0])}<span>${i===sc?(sd>0?' ↑':' ↓'):' ⌄'}</span></th>`).join('')}</tr></thead><tbody>${L.slice(0,CV.n).map(o=>`<tr>${O.map(i=>E.cols[i]).map(c=>`<td${c[3]?' class="n"':''}>${c[2]?c[2](o):esc(c[1](o)??'')}</td>`).join('')}</tr>`).join('')}</tbody></table>${L.length>CV.n?`<button class="cv-more" id="cvMore">Daha fazla göster (${(L.length-CV.n).toLocaleString('tr-TR')})</button>`:''}`:'<p class="cv-empty">Burada gösterilecek bir şey bulamadık</p>';
  $('#cvF').textContent=`Satır Sayısı: ${L.length.toLocaleString('tr-TR')}`;}
-function cvXls(){const E=CVE[CV.ent];const L=cvFiltered();const strip=h=>h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
- const rows=L.map(o=>E.cols.map(c=>{const v=c[1](o);if(c[3])return v==null?null:v;if(/Kapanış|Oluştur|Değiştir/.test(c[0]))return v?fd(v):'';return v??'';}));
- const blob=xlsx(E.cols.map(c=>c[0]),rows,E.cols.map(c=>Math.min(40,Math.max(12,c[0].length+4))));const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`CRM_${E.t}_${new Date().toLocaleDateString('sv')}.xlsx`.replace(/\s+/g,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
+function cvXls(){const E=CVE[CV.ent],C=coOrd(CV.ent,E.cols.map(c=>c[0])).map(i=>E.cols[i]);const L=cvFiltered();const strip=h=>h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+ const rows=L.map(o=>C.map(c=>{const v=c[1](o);if(c[3])return v==null?null:v;if(/Kapanış|Oluştur|Değiştir/.test(c[0]))return v?fd(v):'';return v??'';}));
+ const blob=xlsx(C.map(c=>c[0]),rows,C.map(c=>Math.min(40,Math.max(12,c[0].length+4))));const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`CRM_${E.t}_${new Date().toLocaleDateString('sv')}.xlsx`.replace(/\s+/g,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 function cvShell(cmd,head,body){const M=$('#cvM');M.innerHTML=`<div class="cv-cmd"><button id="cvBack" title="Geri">← Geri</button>${cmd}</div><div class="cv-form">${head}${body}</div>`;M.scrollTop=0;return M.querySelector('.cv-form');}
 const cvF=(k,v,raw)=>`<div class="cv-f"><label>${esc(k)}</label><div class="cv-v">${raw?(v||'---'):(v?esc(v):'---')}</div></div>`;
 const cvTabs=(L)=>`<div class="cv-tabs">${L.map(([k,t],i)=>`<button data-tab="${k}"${i?'':' class="on"'}>${esc(t)}</button>`).join('')}</div>`;
@@ -1092,6 +1113,7 @@ async function cvCon(id){await cvCons();const o=(CV.D._cm||{})[id];if(!o){$('#cv
 /* ---------- Aksiyon listeleri ---------- */
 const AS1=['Ulaşıldı','Ulaşılmadı','Aramaya uygun değil'],AS2=['Teklif Bekliyor','Fırsat çıkmadı','Sonra aranacak'];
 const ACOL={'Ulaşıldı':'#188038','Ulaşılmadı':'#d93025','Aramaya uygun değil':'#5c2d91','Teklif Bekliyor':'#0f6cbd','Fırsat çıkmadı':'#616161','Sonra aranacak':'#c25e00'};
+const ACH=['Öncelik','Durum','Sonuç','Firma','Bölge','İl','İlçe','Telefon','Firma Sahibi','Lisanslar (bitiş tarihi)','Toplam Adet','En Son Bitiş','Not'];
 const AV={st:null,pri:null,saveT:null,fp:'',f1:'',f2:'',q:'',n:200,sort:[0,1]};
 async function actData(){if(!CV.D._acts)CV.D._acts=await SEC.data('acts').catch(()=>null);if(!CV.D._am)CV.D._am=await SEC.data('actmap').catch(()=>null)||{};if(!AV.st){AV.st=await SEC.fresh('actst').catch(()=>null)||{};try{const p=JSON.parse(localStorage.getItem('act_pend')||'null');if(p)for(const l in p){AV.st[l]=AV.st[l]||{};Object.assign(AV.st[l],p[l]);}}catch(e){}}return CV.D._acts;}
 async function cvActs(){cvRoot().querySelectorAll('.cv-nav [data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e==='act'));const M=$('#cvM');M.innerHTML='<p class="cv-empty">Yükleniyor…</p>';
@@ -1104,7 +1126,7 @@ function actRows(l){const st=AV.st[l.id]||{},q=cvN(AV.q).trim();const PR=(AV.pri
  return L.sort((a,b)=>{const x=a[k],y=b[k];if(k==='pr'&&x===y)return (b.ps||0)-(a.ps||0);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'tr'))*d;});}
 async function cvActList(id){const A=await actData();const l=((A&&A.lists)||[]).find(x=>x.id===id);if(!l){$('#cvM').innerHTML='<p class="cv-empty">Liste bulunamadı.</p>';return;}
  const opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
- $('#cvM').innerHTML=`<div class="cv-cmd"><button id="cvBack">← Geri</button><button id="actXls">Excel'e Aktar</button>${SEC.canSave()?'<button id="actPR">Önceliği yeniden hesapla</button>':''}<span class="cv-sp"></span><span id="actSave" class="cv-save"></span></div>
+ $('#cvM').innerHTML=`<div class="cv-cmd"><button id="cvBack">← Geri</button><button id="actXls">Excel'e Aktar</button>${COBTN}${SEC.canSave()?'<button id="actPR">Önceliği yeniden hesapla</button>':''}<span class="cv-sp"></span><span id="actSave" class="cv-save"></span></div>
  <div class="cv-card"><div class="cv-gh"><span class="cv-view" style="cursor:default">${esc(l.t)}</span><span class="cv-sp"></span>
  <select id="actFP"><option value="">Öncelik: Tümü</option>${[1,2,3,4,5].map(x=>`<option value="${x}"${String(x)===AV.fp?' selected':''}>Öncelik ${x}</option>`).join('')}</select>
  <select id="actF1"><option value="">Durum: Tümü</option>${AS1.map(x=>`<option${x===AV.f1?' selected':''}>${x}</option>`).join('')}<option value="-"${AV.f1==='-'?' selected':''}>Durum: Boş</option></select>
@@ -1113,10 +1135,23 @@ async function cvActList(id){const A=await actData();const l=((A&&A.lists)||[]).
  const draw=()=>{const L=actRows(l),st=AV.st[l.id]||{},am=CV.D._am||{};const all=l.rows;
   const cnt=v=>all.filter(r=>(st[r.k]||[]).includes(v)).length;
   $('#actSum').innerHTML=[...AS1,...AS2].map(v=>`<span style="--c:${ACOL[v]}">${v}: <b>${cnt(v)}</b></span>`).join('')+`<span>Aranmadı: <b>${all.filter(r=>!(st[r.k]||[])[0]).length}</b></span>`;
-  const H=['Öncelik','Durum','Sonuç','Firma','Bölge','İl','İlçe','Telefon','Firma Sahibi','Lisanslar (bitiş tarihi)','Toplam Adet','En Son Bitiş','Not'];
-  $('#actG').innerHTML=`<table class="cv-t cv-tact"><thead><tr>${H.map((h,i)=>`<th data-ac="${i===12?99:i}"${i===10?' class="n"':''}>${h}${i<12?`<span>${AV.sort[0]===i?(AV.sort[1]>0?' ↑':' ↓'):' ⌄'}</span>`:''}</th>`).join('')}</tr></thead><tbody>${L.slice(0,AV.n).map(r=>{const aid=am[l.id+'|'+r.k];
+  const O=coOrd('act',ACH);
+  $('#actG').innerHTML=`<table class="cv-t cv-tact"><thead><tr>${O.map(i=>[ACH[i],i]).map(([h,i])=>`<th draggable="true" data-co="${i}" data-ac="${i===12?99:i}"${i===10?' class="n"':''}>${h}${i<12?`<span>${AV.sort[0]===i?(AV.sort[1]>0?' ↑':' ↓'):' ⌄'}</span>`:''}</th>`).join('')}</tr></thead><tbody>${L.slice(0,AV.n).map(r=>{const aid=am[l.id+'|'+r.k];
    const sel=(arr,v,w)=>`<select class="act-s" data-k="${esc(r.k)}" data-w="${w}" style="--c:${ACOL[v]||'#8a8886'}">${opt(arr,v,'---')}</select>`;
-   return `<tr class="${actRc(r.s2)}"><td class="act-p">${r.pr?`<b style="--c:${PCOL[r.pr]}" title="${esc('Puan '+r.ps+' · '+r.pw)}">${r.pr}</b>`:'<span title="Hesaplanmadı">–</span>'}</td><td>${sel(AS1,r.s1,0)}</td><td>${sel(AS2,r.s2,1)}</td><td class="wrap">${aid?cvL('acc',r.n,aid):`<a href="#" class="act-nm" data-k="${esc(r.k)}" title="CRM'de birebir eşleşmedi">${esc(r.n)}</a>`}</td><td>${esc(r.b)}</td><td>${esc(r.il)}</td><td>${esc(r.ilce)}</td><td>${r.tel?`<a href="tel:${tel(r.tel)}">${esc(r.tel)}</a>`:''}</td><td>${esc(r.sh)}</td><td class="lis">${aid?`<button class="act-kb" data-kil="${esc(aid)}">Kilitler</button>`:''}<div>${esc(r.lis)}</div></td><td class="n"><b>${r.adet??''}</b></td><td>${fd(r.son)}</td><td>${esc(r.not)}</td></tr>`;}).join('')}</tbody></table>${L.length>AV.n?`<button class="cv-more" id="actMore">Daha fazla göster (${(L.length-AV.n).toLocaleString('tr-TR')})</button>`:''}`;
+   const T=[`<td class="act-p">${r.pr?`<b style="--c:${PCOL[r.pr]}" title="${esc('Puan '+r.ps+' · '+r.pw)}">${r.pr}</b>`:'<span title="Hesaplanmadı">–</span>'}</td>`,
+    `<td>${sel(AS1,r.s1,0)}</td>`,
+    `<td>${sel(AS2,r.s2,1)}</td>`,
+    `<td class="wrap">${aid?cvL('acc',r.n,aid):`<a href="#" class="act-nm" data-k="${esc(r.k)}" title="CRM'de birebir eşleşmedi">${esc(r.n)}</a>`}</td>`,
+    `<td>${esc(r.b)}</td>`,
+    `<td>${esc(r.il)}</td>`,
+    `<td>${esc(r.ilce)}</td>`,
+    `<td>${r.tel?`<a href="tel:${tel(r.tel)}">${esc(r.tel)}</a>`:''}</td>`,
+    `<td>${esc(r.sh)}</td>`,
+    `<td class="lis">${aid?`<button class="act-kb" data-kil="${esc(aid)}">Kilitler</button>`:''}<div>${esc(r.lis)}</div></td>`,
+    `<td class="n"><b>${r.adet??''}</b></td>`,
+    `<td>${fd(r.son)}</td>`,
+    `<td>${esc(r.not)}</td>`];
+   return `<tr class="${actRc(r.s2)}">${O.map(i=>T[i]).join('')}</tr>`;}).join('')}</tbody></table>${L.length>AV.n?`<button class="cv-more" id="actMore">Daha fazla göster (${(L.length-AV.n).toLocaleString('tr-TR')})</button>`:''}`;
   $('#actF').textContent=`Satır Sayısı: ${L.length.toLocaleString('tr-TR')}`;};
  const M=$('#cvM');
  M.querySelector('#actFP').onchange=e=>{AV.fp=e.target.value;AV.n=200;draw();};M.querySelector('#actF1').onchange=e=>{AV.f1=e.target.value;AV.n=200;draw();};M.querySelector('#actF2').onchange=e=>{AV.f2=e.target.value;AV.n=200;draw();};
@@ -1125,7 +1160,8 @@ async function cvActList(id){const A=await actData();const l=((A&&A.lists)||[]).
  M.querySelector('#actG').onchange=e=>{const s=e.target.closest('.act-s');if(!s)return;const st=AV.st[l.id]=AV.st[l.id]||{};const v=st[s.dataset.k]||['',''];v[+s.dataset.w]=s.value;v[2]=new Date().toISOString();v[3]=(SEC.me||{}).name||'';st[s.dataset.k]=v;s.style.setProperty('--c',ACOL[s.value]||'#8a8886');s.closest('tr').className=actRc(v[1]);
   try{const p=JSON.parse(localStorage.getItem('act_pend')||'{}');(p[l.id]=p[l.id]||{})[s.dataset.k]=v;localStorage.setItem('act_pend',JSON.stringify(p));}catch(er){}
   actSched();const sm=$('#actSum');if(sm){const all=l.rows,cnt=x=>all.filter(r=>(st[r.k]||[]).includes(x)).length;sm.innerHTML=[...AS1,...AS2].map(x=>`<span style="--c:${ACOL[x]}">${x}: <b>${cnt(x)}</b></span>`).join('')+`<span>Aranmadı: <b>${all.filter(r=>!(st[r.k]||[])[0]).length}</b></span>`;}};
- M.querySelector('#actXls').onclick=()=>{const L=actRows(l),am=CV.D._am||{};const rows=L.map(r=>[r.pr||'',r.s1,r.s2,r.n,r.b,r.il,r.ilce,r.tel,r.sh,r.lis,r.adet,r.son?fd(r.son):'',r.not]);const blob=xlsx(['Öncelik','Durum','Sonuç','Firma','Bölge','İl','İlçe','Telefon','Firma Sahibi','Lisanslar (bitiş tarihi)','Toplam Adet','En Son Bitiş','Not'],rows,[9,12,16,34,12,12,14,16,20,60,10,12,20]);const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`${l.t.replace(/[^\p{L}\d]+/gu,'_')}_${new Date().toLocaleDateString('sv')}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);};
+ M.querySelector('#actXls').onclick=()=>{const L=actRows(l),am=CV.D._am||{};const rows=L.map(r=>[r.pr||'',r.s1,r.s2,r.n,r.b,r.il,r.ilce,r.tel,r.sh,r.lis,r.adet,r.son?fd(r.son):'',r.not]);const O=coOrd('act',ACH),W=[9,12,16,34,12,12,14,16,20,60,10,12,20];const blob=xlsx(O.map(i=>ACH[i]),rows.map(x=>O.map(i=>x[i])),O.map(i=>W[i]));const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`${l.t.replace(/[^\p{L}\d]+/gu,'_')}_${new Date().toLocaleDateString('sv')}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);};
+ coBind(M.querySelector('#actG'),'act',ACH,draw);
  actSaveMsg();draw();
  const rp=M.querySelector('#actPR');if(rp)rp.onclick=async()=>{rp.disabled=true;await actPri(l,true);rp.disabled=false;actSaveMsg('Öncelikler güncellendi');draw();};
  if(!(AV.pri||{})[l.id]){actPri(l).then(o=>{if(o){actSaveMsg();draw();}});}}
