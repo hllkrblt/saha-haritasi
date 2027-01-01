@@ -137,7 +137,7 @@ tr.past td{color:var(--mut)}
  header h1{font-size:18px}
  .legend{display:none}
 }
-.hrow{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}.cnt{font-size:13px;color:var(--mut);white-space:nowrap}
 .fsum{font-size:13px;color:var(--mut)}.fsum:empty{display:none}.fsum b{color:var(--ink)}
 .lnk{border:0;background:none;color:var(--open);padding:0 4px;min-height:28px;font-size:13px}
 .fbtn{font-weight:600}
@@ -306,6 +306,33 @@ tr.past td{color:var(--mut)}
 .pp-form{display:flex;flex-wrap:wrap;gap:10px}.pp-form label{display:flex;flex-direction:column;font-size:12px;color:#616161;gap:3px}.pp-form input,.pp-form select,.pp-e input,.pp-e select{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #d1d1d1;border-radius:4px}.pp-form input{width:120px}.pp-e .pp-n{width:120px;text-align:right}
 .pp-act{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pp-act button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid #c8c6c4;background:#fff;border-radius:4px;cursor:pointer}.pp-act .pp-b1{background:#0f6cbd;color:#fff;border-color:#0f6cbd}
 .pp-del{border:0;background:none;cursor:pointer;font-size:15px}.pp-e td small{color:#835b00}
+/* layerlarım */
+.lyb{border-color:var(--open);background:light-dark(#e8f0fe,#163a63);color:light-dark(#174ea6,#cfe3ff)}
+.lyL,.lyR{display:none;background:var(--card);flex-direction:column;min-height:0}
+body.lyon .lyL,body.lyon .lyR{display:flex}body.lyon aside{display:none}
+.lyL{border-right:1px solid var(--line)}.lyR{border-left:1px solid var(--line)}
+body.lyon main{grid-template-columns:250px minmax(0,1fr) 340px}
+.ly-new{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px;font-size:14px}.ly-new label{font-weight:700}.ly-new small{color:var(--mut)}
+.ly-new input,.ly-ren{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.ly-new .save{margin:0}.save:disabled{opacity:.5;cursor:default}
+.ly-list{overflow:auto;flex:1}
+.ly-it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;background:none;padding:11px 12px}
+.ly-it b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ly-it small{color:var(--mut)}
+.ly-it:hover{background:light-dark(#eef4fb,#12304f)}.ly-it[aria-pressed=true]{border-left-color:var(--open);background:light-dark(#e8f0fe,#163a63)}
+.ly-msg{padding:8px 14px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line)}
+.ly-hd{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}.ly-hd b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.ly-hd small{color:var(--mut)}
+.ly-hd .chip{min-height:34px}.ly-hd .chip.del{color:var(--lost)}
+.lyR .row.on{background:light-dark(#e8f0fe,#163a63);box-shadow:inset 4px 0 var(--open)}
+.vs-nav{position:sticky;top:-4px;background:var(--card);padding:10px 0;z-index:3}
+@media(min-width:1150px){body.lyon .sheet{right:340px;visibility:hidden}body.lyon .sheet.open{visibility:visible}}
+@media(max-width:820px){
+ body.lyon main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 38% minmax(0,1fr)}
+ .lyL{border-right:0;border-bottom:1px solid var(--line)}.lyR{border-left:0;border-top:1px solid var(--line)}
+ .ly-new{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px}.ly-new label{display:none}.ly-new small{grid-column:1/-1}
+ .ly-list{display:flex;overflow:auto hidden;flex:none}.ly-list .empty{padding:10px}
+ .ly-it{width:auto;flex:0 0 auto;max-width:210px;border-bottom:0;border-left:0;border-right:1px solid var(--line);border-top:4px solid transparent;padding:6px 12px}.ly-it[aria-pressed=true]{border-top-color:var(--open)}
+ .ly-msg{padding:4px 10px}.ly-hd{padding:8px 12px}
+}
 </style>
 </head>
 <body>
@@ -317,10 +344,15 @@ tr.past td{color:var(--mut)}
   <button class="hbtn" id="bHome">Sultanbeyli</button>
   <button class="hbtn" id="bPick">Konum seç</button>
   <button class="hbtn" id="bTap"><span class="hm">Haritada </span>İşaretle</button>
+  <button class="hbtn" id="bLay">Layerlarım</button>
   <button class="hbtn" id="bCrm">CRM<span class="hm">'e geç</span></button>
   <button class="hbtn" id="bMe" hidden>Hesap</button>
  </header>
  <main>
+  <section class="lyL" aria-label="Layerlarım">
+   <form class="ly-new" id="lyForm"><label for="lyName">Şu anki listeyi kaydet</label><small id="lyCur"></small><input id="lyName" maxlength="60" autocomplete="off" aria-label="Layer adı" placeholder="Layer adı"><button class="save" id="lySave">Kaydet</button></form>
+   <div class="ly-list" id="lyList"></div><div class="ly-msg" id="lyMsg" role="status"></div>
+  </section>
   <div id="map"><div class="banner" id="banner">Bulunduğun noktaya dokun</div>
    <div class="legend"><span><i class="dot" style="background:var(--open)"></i> Açık fırsat</span><span><i class="dot" style="background:var(--won)"></i> Kazanılmış</span><span><i class="dot" style="background:var(--lost)"></i> Kapatılmış</span><span><i class="dot" style="background:var(--lead)"></i> Lead</span></div>
   </div>
@@ -328,13 +360,14 @@ tr.past td{color:var(--mut)}
    <button class="strip" id="strip" title="Firma listesini aç"><i>‹</i><span>Firma listesi</span><b id="stripN"></b></button>
    <button class="fold-btn" id="foldBtn" title="Listeyi şeride indir" aria-label="Listeyi küçült">›</button>
    <div class="ctl">
-    <div class="hrow"><div class="here" id="here">Konum seçilmedi</div><div class="cnt" id="cnt"></div><button class="xlsb" id="bXls" title="Listedeki firmaları Excel'e aktar">Excel</button></div>
+    <div class="hrow"><div class="here" id="here">Konum seçilmedi</div><div class="cnt" id="cnt"></div><button class="xlsb" id="bXls" title="Listedeki firmaları Excel'e aktar">Excel</button><button class="xlsb lyb" id="bLaySave" title="Listedeki firmaları layer olarak kaydet">Layer kaydet</button></div>
     <div class="chips" id="radius"></div>
     <div class="chips" id="cats"></div>
     <div class="fsum" id="fsum"></div>
    </div>
    <div class="list" id="list"></div>
   </aside>
+  <section class="lyR" aria-label="Layer firmaları"><div class="ly-hd" id="lyHd"></div><div class="list" id="lyF"></div></section>
  </main>
 </div>
 
@@ -363,7 +396,7 @@ tr.past td{color:var(--mut)}
 
 <script src="lib/leaflet.js"></script>
 <script src="guv.js?v=1797194861"></script>
-<script src="sec.js?v=1798322204"></script>
+<script src="sec.js?v=1798823800"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -494,9 +527,10 @@ const vis=()=>ACCS.filter(a=>a.m>=0);
 const TOUCH=window.matchMedia('(hover: none)').matches;
 function pins(){
  pinLayer.clearLayers();hideMini();PV=[];
- for(const a of vis()){if(!a.ll)continue;
-  if(here&&km(here.ll,a.ll)>radius)continue;
-  const col=CATS[CN[a.m]][2];
+ const lf=lyFirms();
+ for(const a of lf||vis()){if(!a.ll)continue;
+  if(!lf&&here&&km(here.ll,a.ll)>radius)continue;
+  const col=CATS[CN[lf?lyCat(a):a.m]][2];
   L.circleMarker(a.ll,{renderer:cv,radius:a.gp==='ilçe'?5:7,color:'#ffffff',weight:2,fillColor:col,fillOpacity:a.gp==='ilçe'?.55:.95,interactive:false}).addTo(pinLayer);
   PV.push(a);}
 }
@@ -551,10 +585,11 @@ $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.c
 
 function setHere(ll,label){
  here={ll,label};hereLayer.clearLayers();
- L.circle(ll,{radius:radius*1000,color:'#1a73e8',weight:1.5,fillColor:'#1a73e8',fillOpacity:.07,interactive:false}).addTo(hereLayer);
+ const ly=lyFirms();if(!ly)L.circle(ll,{radius:radius*1000,color:'#1a73e8',weight:1.5,fillColor:'#1a73e8',fillOpacity:.07,interactive:false}).addTo(hereLayer);
  L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,interactive:false}).addTo(hereLayer);
  $('#here').innerHTML=`Konum: <b>${esc(label)}</b>`;
- map.fitBounds(L.latLng(ll).toBounds(radius*2000),{padding:[20,20],maxZoom:15});pins();renderList();
+ if(ly)lyFit();else map.fitBounds(L.latLng(ll).toBounds(radius*2000),{padding:[20,20],maxZoom:15});
+ pins();renderList();if(LY.on)lyDraw();
 }
 function chips(){
  $('#radius').innerHTML=[1,2,3,5,10,25,100,300].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r===radius}">${r} km</button>`).join('');
@@ -626,7 +661,7 @@ $('#foldBtn').onclick=()=>setFold(true);$('#strip').onclick=()=>setFold(false);
 if(window.innerWidth>820&&LS.get('saha_fold')!=='0'){document.body.classList.add('fold');map.invalidateSize();setTimeout(()=>map.invalidateSize(),300);}
 {const sh=$('#sheet'),g=$('#grip');const w0=+LS.get('saha_sheetw');if(w0>=360)sh.style.width=Math.min(w0,window.innerWidth)+'px';
  let drag=false;g.addEventListener('pointerdown',e=>{drag=true;g.setPointerCapture(e.pointerId);sh.classList.add('drag');e.preventDefault();});
- g.addEventListener('pointermove',e=>{if(!drag)return;const w=Math.max(360,Math.min(window.innerWidth-40,window.innerWidth-e.clientX));sh.style.width=w+'px';});
+ g.addEventListener('pointermove',e=>{if(!drag)return;const w=Math.max(360,Math.min(window.innerWidth-40,sh.getBoundingClientRect().right-e.clientX));sh.style.width=w+'px';});
  const end=()=>{if(!drag)return;drag=false;sh.classList.remove('drag');LS.set('saha_sheetw',parseInt(sh.style.width)||560);};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
  g.addEventListener('dblclick',()=>{const wide=(parseInt(sh.style.width)||560)<window.innerWidth*.7;sh.style.width=(wide?Math.round(window.innerWidth*.9):560)+'px';LS.set('saha_sheetw',parseInt(sh.style.width));});}
 $('#bHome').onclick=()=>setHere(HOME.ll,HOME.n);
@@ -646,7 +681,7 @@ $('#sres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#sres').hidden=true;});
 
 /* ---------- firm card ---------- */
-function loadDet(id){const k=parseInt(id.slice(0,2),16)%64;if(DET[k])return Promise.resolve(DET[k][id]);if(!DREQ[k])DREQ[k]=SEC.data('d/'+k).then(j=>DET[k]=j);return DREQ[k].then(j=>j[id]);}
+function loadDet(id){const k=parseInt(id.slice(0,2),16)%64;if(DET[k])return Promise.resolve(DET[k][id]);if(!DREQ[k])DREQ[k]=SEC.data('d/'+k).then(j=>DET[k]=j,e=>{delete DREQ[k];throw e;});return DREQ[k].then(j=>j[id]);}
 const oc=o=>WON.includes(o.st)?1:o.s===0?0:2;
 const WON=['W - Win','Bitti-Satıldı'];
 function track(s){const i=stIdx(s);if(i<0)return '';return `<div class="track" aria-label="Aşama ${i+1}/${STAGE_ORDER.length}">${STAGE_ORDER.map((x,j)=>`<i class="${j<=i?'on':''}" style="${j<=i?'background:'+STAGE_COL[i]:''}" title="${esc(x)}"></i>`).join('')}</div>`;}
@@ -893,23 +928,31 @@ function askClaude(a){
 2) Kurulu taban: kaç lisans, hangi ürünler, abonelik / teknik destek durumu, yaklaşan yenilemeler.
 3) Geçmişte neler konuşuldu: önemli notlar, kazanılan ve kaybedilen fırsatlar, kayıp nedenleri.
 4) Bu ziyarette konuşabileceğim konular, önerebileceğim ürünler (yükseltme, çapraz satış) ve dikkat etmem gereken riskler.
+Veride olmayan bir şeyi uydurma; tahmin yürütüyorsan belirt.`,vhead=`Ben Tekyaz'da satış ekibi lideriyim (Dassault Systèmes / SOLIDWORKS, 3DEXPERIENCE, CAM ve PDM çözümleri satıyoruz). Birazdan bu firmaya gireceğim ve cevabını kapıda telefondan okuyacağım. Aşağıdaki CRM verisini yorumla; kısa maddeler yaz:
+1) Firma özeti: kim, bizimle ilişkisi ne durumda (2 cümle).
+2) Yaşadıkları sorunlar: notlardan, servis taleplerinden ve kaybedilen fırsatlardan çıkan şikayet, itiraz ve ihtiyaçlar (tarihleriyle).
+3) Masadaki işler: açık fırsatlar, leadler, verilmiş sözler, yaklaşan yenilemeler.
+4) Bu ziyarette şunları konuş: öncelik sırasıyla 3-5 somut konu ve her biri için sorabileceğim bir soru.
+5) Dikkat etmem gerekenler.
 Veride olmayan bir şeyi uydurma; tahmin yürütüyorsan belirt.`;
+ const hd=a.visit?vhead:head;
  const S=[];
  S.push(`FİRMA: ${a.n}${a.u?' ('+a.u+')':''} | ${[a.sek,a.alt].filter(Boolean).join(' / ')||'sektör yok'} | ${[a.ilce,a.il].filter(Boolean).join(', ')} | yetkili: ${a.pc?.n||'-'} ${a.pc?.t||''} | firma sahibi: ${a.own||'-'} | son iletişim: ${a.si||'-'}`);
  const act=(a.l||[]).filter(l=>l.st==='Etkin');
  S.push(`LİSANSLAR (${(a.l||[]).length}, etkin ${act.length}):\n`+(a.l||[]).slice().sort((x,y)=>(x.st==='Etkin'?0:1)-(y.st==='Etkin'?0:1)).slice(0,40).map(l=>`- ${l.p||l.n} | ${l.tip||''} | adet ${l.q??'-'} | bitiş ${l.bit||'-'}${l.abb?' | abonelik bitiş '+l.abb:''}${l.abk?' ('+l.abk+')':''} | teknik destek ${l.td?'var'+(l.tdb?' '+l.tdb:''):'yok'}${l.yen?' | yenileme: '+l.yen:''}${l.yn?' '+l.yn:''} | ${l.st||''}`).join('\n'));
  const os=(a.o||[]).slice();const open=os.filter(o=>oc(o)===0),rest=os.filter(o=>oc(o)!==0);
  S.push(`FIRSATLAR (${os.length}; açık ${open.length}):\n`+[...open,...rest].slice(0,30).map(o=>`- [${K[oc(o)]} | ${o.st||''}] ${o.n} | ${o.g||''}${o.ag?' / '+o.ag:''} | ${o.c||''}→${o.acd||o.ecd||''} | ${o.av||o.ev||'-'} $${o.ds?' | '+String(o.ds).replace(/\s+/g,' ').slice(0,200):''}`).join('\n'));
+ if((a.leads||[]).length)S.push(`LEADLER (${a.leads.length}):\n`+a.leads.slice(0,10).map(([r,d])=>`- ${d.c||r.lc8||''} ${r.n} | ${r.u||''} | ${d.st||IDX.lst[r.ls]||''}${d.sb?' | konu: '+d.sb:''}${d.ds?' | '+String(d.ds).replace(/\s+/g,' ').slice(0,500):''}`).join('\n'));
  const nt=(a.nt||[]).map(n=>`- ${n.c||''} ${n.by||''}${n.on?' [fırsat: '+n.on+']':''}: ${n.s?n.s+' — ':''}${String(n.x||'').replace(/\s+/g,' ').slice(0,700)}`);
  const x=a.x||{};
  const sv=(x.sv||[]).slice(0,10).map(r=>`- ${r[1]||''} ${r[2]||''} [${r[3]||''}] ${r[5]||''}`);
- let txt=head+'\n\n'+S.join('\n\n');
+ let txt=hd+'\n\n'+S.join('\n\n');
  const add=(title,lines)=>{if(!lines.length)return;let s='\n\n'+title+':';for(const l of lines){if((txt+s+'\n'+l).length>B)break;s+='\n'+l;}if(s.includes('\n-'))txt+=s;};
  if(txt.length>B)txt=txt.slice(0,B);
  add(`CRM NOTLARI (en yeniden eskiye, toplam ${nt.length})`,nt.slice(0,25));
  add('SERVİS TALEPLERİ',sv);
  add('DAHA ESKİ NOTLAR',nt.slice(25));
- const full=head+'\n\n'+S.join('\n\n')+(nt.length?'\n\nCRM NOTLARI:\n'+nt.join('\n'):'');
+ const full=hd+'\n\n'+S.join('\n\n')+(nt.length?'\n\nCRM NOTLARI:\n'+nt.join('\n'):'');
  try{navigator.clipboard&&navigator.clipboard.writeText(full);}catch(e){}
  const q=encodeURIComponent(txt);const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
  const msg=$('#askMsg');if(msg)msg.textContent='Claude açılıyor; soru hazır, Gönder\'e basman yeterli. Açılmazsa claude.ai\'yi açıp yapıştır (tam metin panoda).';
@@ -1227,7 +1270,8 @@ async function actSave(){let p={};try{p=JSON.parse(localStorage.getItem('act_pen
 document.addEventListener('click',e=>{if(e.target.closest('#bCrm'))openCV();});
 
 let cur=null;
-async function openCard(id){
+async function openCard(id,full){
+ if(LY.on&&full!==true)return openVisit(id);
  if(ACC[id]&&ACC[id].lead)return openLead(id);
  const a0=ACC[id];cur=id;
  $('#fName').textContent=a0.n;$('#fSub').textContent=[a0.ilce,a0.il].filter(Boolean).join(', ');$('#fActs').innerHTML='';
@@ -1342,13 +1386,99 @@ function copyForClaude(a){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
 }
 
+/* ---------- Layerlarım: kaydedilen ziyaret listeleri ---------- */
+/* LY.L: {id:{n:ad, a:[firma id], t:oluşturma, m:değişiklik, c:not, x:1 silindi}} · LY.d: henüz GitHub'a yazılmamış id'ler */
+const LY={on:false,sel:null,L:{},d:{},T:null,busy:false,max:2000};
+const lyUid=()=>(SEC.me||{}).id||'x',lyKey=()=>'saha_layers_'+lyUid();
+const lyOk=()=>Object.entries(LY.L).filter(([,l])=>!l.x).sort((p,q)=>q[1].t-p[1].t);
+const lyFirms=()=>{const l=LY.on&&LY.sel&&LY.L[LY.sel];return l&&!l.x?l.a.map(i=>ACC[i]).filter(Boolean):null;};
+function lyCat(a){if(a.lead)return 3;let b=2;for(let i=0;i<a.ops.length;i+=4)if(a.ops[i]<b)b=a.ops[i];return b;}
+const lyCur=()=>here?vis().filter(a=>a.ll&&km(here.ll,a.ll)<=radius):[];
+const lyMsg=t=>{$('#lyMsg').textContent=t;};
+function lyStore(){try{localStorage.setItem(lyKey(),JSON.stringify({L:LY.L,d:LY.d}));return true;}catch(e){return false;}}
+function lyMerge(R){for(const k in R||{})if(!LY.L[k]||R[k].m>LY.L[k].m){LY.L[k]=R[k];delete LY.d[k];}}
+function lyState(){const n=Object.keys(LY.d).length;lyMsg(!n?(lyOk().length?'Kaydedildi. Diğer cihazlarında birkaç dakika içinde görünür.':''):SEC.canSave()?'Kaydediliyor…':'Bu cihazda saklandı. Diğer cihazlara yalnızca GitHub bağlantısı kurulu yönetici hesabından aktarılır.');}
+async function lyLoad(){let R=null;try{R=await SEC.fresh('layers');}catch(e){}lyMerge(R&&R[lyUid()]);lyStore();if(LY.on){lyDraw();lyState();}if(Object.keys(LY.d).length)lyPush(0);}
+function lyPush(ms){lyState();if(!SEC.canSave())return;clearTimeout(LY.T);LY.T=setTimeout(async()=>{
+ if(LY.busy)return lyPush(1500);const d={...LY.d};if(!Object.keys(d).length)return;LY.busy=true;
+ try{await SEC.update('layers',R=>{const u=lyUid(),M=R[u]=R[u]||{};for(const k in d)if(LY.L[k]&&(!M[k]||LY.L[k].m>=M[k].m))M[k]=LY.L[k];return R;},'Layer güncellemesi');
+  for(const k in d)if(LY.d[k]===d[k])delete LY.d[k];lyStore();lyState();LY.busy=false;if(Object.keys(LY.d).length)lyPush(500);
+ }catch(e){LY.busy=false;lyMsg('Diğer cihazlara aktarılamadı: '+e.message+' Bu cihazda saklı, tekrar denenecek.');clearTimeout(LY.T);LY.T=setTimeout(()=>lyPush(0),20000);}
+ },ms);}
+function lyTouch(k,o){LY.L[k]=Object.assign({},LY.L[k],o,{m:Math.max(Date.now(),(LY.L[k]?.m||0)+1)});LY.d[k]=LY.L[k].m;const ok=lyStore();lyDraw();lyPush(800);if(!ok)lyMsg('Bu cihazın tarayıcı hafızası dolu; layer yalnızca bu sayfa açıkken duruyor.');}
+function lyFit(){const p=(lyFirms()||[]).filter(a=>a.ll).map(a=>a.ll);if(!p.length)return;const b=L.latLngBounds(p);if(here&&p.some(q=>km(here.ll,q)<=50))b.extend(here.ll);map.fitBounds(b,{padding:[35,35],maxZoom:15});}
+function lyDraw(){
+ const n=lyCur().length;$('#lyCur').textContent=!here?'Önce haritada konum seç.':!n?'Filtrelere uyan firma yok.':n>LY.max?`${n} firma var; en fazla ${LY.max} kaydedilir. Çapı daralt ya da filtre ekle.`:`${n} firma · ${here.label} · ${radius} km`;
+ $('#lySave').disabled=!n||n>LY.max;
+ const K=lyOk();$('#lyList').innerHTML=K.map(([k,l])=>`<button class="ly-it" data-ly="${esc(k)}" aria-pressed="${k===LY.sel}"><b>${esc(l.n)}</b><small>${l.a.length} firma · ${new Date(l.t).toLocaleDateString('tr-TR')}</small></button>`).join('')||'<div class="empty">Henüz layer yok. Haritada filtrele, sonra buradan kaydet.</div>';
+ const f=lyFirms();
+ if(!f){LY.sel=null;$('#lyHd').innerHTML='<small>Firmaları görmek için bir layer seç.</small>';$('#lyF').innerHTML='';return;}
+ const l=LY.L[LY.sel],miss=l.a.length-f.length;
+ $('#lyHd').innerHTML=`<b>${esc(l.n)}</b><small>${f.length} firma${l.c?' · '+esc(l.c):''}${miss?` · ${miss} firma artık CRM verisinde yok`:''}</small><div class="chips"><button class="chip" id="lyRen">Adını değiştir</button><button class="chip del" id="lyDel">Sil</button></div>`;
+ const r=f.map(a=>[a,here&&a.ll?km(here.ll,a.ll):null]).sort((p,q)=>(p[1]??1e9)-(q[1]??1e9)||p[0].n.localeCompare(q[0].n,'tr'));
+ $('#lyF').innerHTML=r.map(([a,d])=>{let o=0;for(let i=0;i<a.ops.length;i+=4)if(a.ops[i]===0)o++;
+  return `<div class="row${cur===a.id?' on':''}" data-id="${esc(a.id)}" tabindex="0" role="button"><i class="dot" style="background:${CATS[CN[lyCat(a)]][1]}"></i><div><div class="nm">${esc(a.n)}</div><div class="sub">${esc([a.ilce,a.lead?'Lead':o?o+' açık fırsat':''].filter(Boolean).join(' · '))}</div></div><div class="km">${d==null?'':d<1?Math.round(d*1000)+' m':d<100?d.toFixed(1)+' km':Math.round(d)+' km'}</div></div>`;}).join('');
+}
+function lySel(k){LY.sel=k;$('#sheet').classList.remove('open');cur=null;if(here)setHere(here.ll,here.label);else{pins();lyDraw();lyFit();}$('#lyF').scrollTop=0;}
+function lyOpen(save){LY.on=true;document.body.classList.add('lyon');$('#bLay').classList.add('on');$('#sheet').classList.remove('open');cur=null;
+ map.invalidateSize();const K=lyOk();lySel(save?null:LY.L[LY.sel]&&!LY.L[LY.sel].x?LY.sel:K.length?K[0][0]:null);lyState();
+ if(save)$('#lyName').focus();else lyLoad();}
+function lyClose(){LY.on=false;document.body.classList.remove('lyon');$('#bLay').classList.remove('on');$('#sheet').classList.remove('open');cur=null;map.invalidateSize();if(here)setHere(here.ll,here.label);else pins();}
+$('#bLay').onclick=()=>{if(IDX)LY.on?lyClose():lyOpen();};
+$('#bLaySave').onclick=()=>{if(IDX)lyOpen(true);};
+$('#lyForm').addEventListener('submit',e=>{e.preventDefault();const f=lyCur();if(!f.length||f.length>LY.max)return;
+ const nm=$('#lyName').value.trim()||`${here.label} ${new Date().toLocaleDateString('tr-TR')}`;const k=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const fs=$('#fsum b')?.textContent||'';LY.L[k]={n:nm,a:f.map(a=>a.id),t:Date.now(),c:[here.label,radius+' km',fs].filter(Boolean).join(' · ')};
+ $('#lyName').value='';$('#lyName').blur();LY.sel=k;lyTouch(k,{});lySel(k);});
+$('#lyList').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(b)lySel(b.dataset.ly);});
+{const go=e=>{const r=e.target.closest('.row');if(r)openVisit(r.dataset.id);};$('#lyF').addEventListener('click',go);$('#lyF').addEventListener('keydown',e=>{if(e.key==='Enter')go(e);});}
+$('#lyHd').addEventListener('click',e=>{const k=LY.sel;if(!k)return;
+ if(e.target.id==='lyDel'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Eminim, sil';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Sil';}},5000);return;}
+  LY.sel=null;lyTouch(k,{x:1,a:[]});lySel(null);}
+ if(e.target.id==='lyRen'){const b=$('#lyHd b'),i=document.createElement('input');i.className='ly-ren';i.maxLength=60;i.value=LY.L[k].n;i.setAttribute('aria-label','Layer adı');b.replaceWith(i);i.focus();i.select();let done=false;
+  const end=ok=>{if(done)return;done=true;const v=i.value.trim();if(ok&&v&&v!==LY.L[k].n)lyTouch(k,{n:v});else lyDraw();};
+  i.onblur=()=>end(true);i.onkeydown=ev=>{if(ev.key==='Enter')end(true);else if(ev.key==='Escape'){ev.stopPropagation();end(false);}};}
+});
+/* firmaya bağlı leadler: CRM bağlantısı ya da birebir aynı firma adı */
+async function accLeads(a){const o=[],L0=ACCS.filter(r=>r.lead),nm=norm(a.n).trim();
+ const D=await Promise.all(L0.map(r=>loadLead(r.id).catch(()=>null)));
+ L0.forEach((r,i)=>{const d=D[i]||{};if(d.acc===a.id||(!d.acc&&nm.length>2&&norm(r.n).trim()===nm))o.push([r,d]);});
+ return o.sort((p,q)=>String(q[1].c||q[0].lc8||'').localeCompare(String(p[1].c||p[0].lc8||'')));}
+const leadHtml=([r,d])=>`<div class="opp" style="border-left:4px solid var(--lead)"><div class="ot"><b>${esc(d.sb||r.n)}</b><span class="pill" style="--pc:#9334e6">${esc(d.st||IDX.lst[r.ls]||'Lead')}</span></div><div class="s">${[fd(d.c||r.lc8),esc(r.u||''),esc(d.own||''),d.src||d.gel?esc([d.src,d.gel].filter(Boolean).join(' · ')):''].filter(Boolean).join(' · ')}</div>${d.ds?`<div class="d">${esc(d.ds)}</div>`:''}</div>`;
+/* ziyaret öncesi hızlı görünüm */
+async function openVisit(id){
+ const a0=ACC[id];if(!a0)return;cur=id;cardA=null;
+ document.querySelectorAll('#lyF .row').forEach(r=>r.classList.toggle('on',r.dataset.id===id));
+ $('#fName').textContent=a0.n;$('#fSub').textContent=[a0.lead?'Lead':'',a0.ilce,a0.il].filter(Boolean).join(', ');$('#fActs').innerHTML='';
+ $('#fBody').innerHTML='<p class="empty">Yükleniyor…</p>';$('#sheet').classList.add('open');
+ let d,x={},ld=[];
+ try{if(a0.lead){d=await loadLead(id)||{};ld=[[a0,d]];}else [d,x,ld]=await Promise.all([loadDet(id),loadX(id),accLeads(a0)]);}catch(e){}
+ if(cur!==id)return;
+ if(!d){$('#fBody').innerHTML='<p class="empty">Firma detayı yüklenemedi. İnterneti kontrol edip firmaya tekrar dokun.</p>';return;}
+ const a=Object.assign({o:[],nt:[],l:[]},a0,d,{leads:ld,x:x||{},visit:1});if(a0.lead)a.own=d.own;
+ const op=a.o.filter(o=>oc(o)===0).sort((p,q)=>(stIdx(q.st)-stIdx(p.st))||(q.c||'').localeCompare(p.c||''));
+ const dt=o=>o.acd||o.ecd||o.m||o.c||'',old=a.o.filter(o=>oc(o)!==0).sort((p,q)=>dt(q).localeCompare(dt(p)));
+ const ph=[[a.tel||(a0.lead&&d.p),'Ara'],[a.pc?.p||(a0.lead&&d.m),(a.pc?.n||'Cep').split(' ')[0]]].filter(p=>p[0]);
+ const exact=a.ll&&a.gp!=='ilçe',nav=exact?`https://www.google.com/maps/dir/?api=1&destination=${a.ll[0]},${a.ll[1]}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([a.adr||a.n,a.ilce,a.il].filter(Boolean).join(', '))}`;
+ $('#fActs').innerHTML=ph.map(p=>`<a class="act call" href="tel:${tel(p[0])}">${esc(p[1])} · ${esc(p[0])}</a>`).join('')+`<a class="act" href="${nav}" target="_blank" rel="noopener">Yol tarifi</a><button class="act ghost" id="vFull">Tam ${a0.lead?'lead':'firma'} kartı</button>`+(a0.lead&&d.acc&&ACC[d.acc]?'<button class="act" id="vAcc">Bağlı firma</button>':'');
+ const none='<p class="empty" style="padding:0">Kayıt yok.</p>',S=a0.lead?[['ld','Lead',ld.length]]:[['op','Açık fırsatlar',op.length],['old','Geçmiş fırsatlar',old.length],['ld','Leadler',ld.length],['nt','Notlar',a.nt.length]];
+ $('#fBody').innerHTML=`<div class="cpy"><button class="save" id="bAsk">Claude ile yorumla</button><span id="askMsg">Firmanın özeti, yaşadığı sorunlar ve ziyarette konuşman gerekenler.</span></div>
+ <div class="chips vs-nav">${S.map(s=>`<button class="chip" data-vs="${s[0]}">${s[1]} (${s[2]})</button>`).join('')}</div>
+ ${S.map(s=>`<h3 id="vs_${s[0]}">${s[1]} · ${s[2]}</h3><div id="vb_${s[0]}"></div>`).join('')}`;
+ const put=(k,arr,fn,n)=>{const el=$('#vb_'+k);if(!el)return;el.innerHTML=arr.length?arr.slice(0,n).map(fn).join('')+(arr.length>n?`<button class="more">Tümünü göster (${arr.length})</button>`:''):none;const m=el.querySelector('.more');if(m)m.onclick=()=>put(k,arr,fn,arr.length);};
+ put('op',op,oppHtml,50);put('old',old,oppHtml,5);put('ld',ld,leadHtml,20);put('nt',a.nt,noteHtml,1e4);
+ $('#fBody').querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{const B0=$('#fBody'),h=$('#vs_'+b.dataset.vs);B0.scrollTop+=h.getBoundingClientRect().top-B0.getBoundingClientRect().top-B0.querySelector('.vs-nav').offsetHeight;});
+ $('#vFull').onclick=()=>openCard(id,true);if($('#vAcc'))$('#vAcc').onclick=()=>openVisit(d.acc);
+ $('#fBody').scrollTop=0;cardA=a;
+}
+
 SEC.ready.then(async()=>{
- chips();
+ chips();try{const v=JSON.parse(localStorage.getItem(lyKey())||'null');if(v){LY.L=v.L||{};LY.d=v.d||{};}}catch(e){}
  try{
   const [d,b]=await Promise.all([SEC.data('idx'),fetch('basemap.json').then(r=>r.json())]);
   IDX=d;drawBase(b);prep();buildSites(b);
  }catch(e){$('#list').innerHTML='<div class="empty">Veri yüklenemedi. Sayfayı yenile.</div>';return;}
- map.invalidateSize();setHere(HOME.ll,HOME.n);
+ map.invalidateSize();setHere(HOME.ll,HOME.n);lyLoad();
  if(navigator.geolocation){try{navigator.geolocation.getCurrentPosition(p=>setHere([p.coords.latitude,p.coords.longitude],'GPS konumun'),()=>{}, {timeout:8000});}catch(e){}}
  sample=null;
  dbN={doc:k=>({get:async()=>{try{return JSON.parse(localStorage.getItem('saha_'+k)||'null');}catch(e){return null;}},set:async v=>{localStorage.setItem('saha_'+k,JSON.stringify(v));}})};

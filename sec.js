@@ -14,6 +14,14 @@
       if (S && S.role === 'admin' && localStorage.getItem(TK)) { try { const gh = await getGH(); const t = await gh.raw('enc/' + n + '.enc'); if (t) return G.decData(S.DK, t); return null; } catch (e) { } }
       const r = await fetch('enc/' + n + '.enc?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null; return G.decData(S.DK, await r.text());
     },
+    /* oku-değiştir-yaz: okuma hatasında yazmaz, böylece kayıtlı veri boş veriyle ezilmez */
+    update: async (n, fn, msg) => {
+      const gh = await getGH(); const t = await gh.raw('enc/' + n + '.enc');
+      const files = [{ path: 'enc/' + n + '.enc', content: await G.encData(S.DK, JSON.stringify(fn(t ? await G.decData(S.DK, t) : {}))) }];
+      const U2 = JSON.parse(await gh.raw('users.json'));
+      if (!(U2.files || []).includes(n)) { U2.files = [...new Set([...(U2.files || []), n])]; files.push({ path: 'users.json', content: JSON.stringify(U2) }); U.files = U2.files; }
+      await gh.commit(files, msg);
+    },
     canSave: () => !!(S && S.role === 'admin' && localStorage.getItem(TK)),
     saveFile: async (n, obj) => {
       const gh = await getGH(); const files = [{ path: 'enc/' + n + '.enc', content: await G.encData(S.DK, JSON.stringify(obj)) }];
